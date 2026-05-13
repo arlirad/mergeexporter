@@ -154,11 +154,17 @@ class ExportStep(Step):
                 filepath=path,
                 use_selection=True
             )
-        else:
+        elif format == "fbx":
             bpy.ops.export_scene.fbx(
                 filepath=path,
                 use_selection=True,
                 apply_scale_options="FBX_SCALE_ALL",
+            )
+        else:
+            bpy.ops.wm.stl_export(
+                filepath=path,
+                export_selected_objects=True,
+                apply_modifiers=True,
             )
 
         return self

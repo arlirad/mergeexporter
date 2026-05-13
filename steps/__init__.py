@@ -47,7 +47,27 @@ def gather(collection, stack, parent_shared):
         gather(child, stack, shared)
 
 
+def gather_roots(collection, collections):
+    for child in collection.children:
+        if child.merge_exporter_props.active and child.merge_exporter_props.standalone:
+            collections.append(child)
+
+        gather_roots(child, collections)
+
+
 def execute(context, collection):
+    collections = []
+
+    if collection.merge_exporter_props.active:
+        collections.append(collection)
+
+    gather_roots(collection, collections)
+
+    for root in collections:
+        execute_hierarchy(context, root)
+
+
+def execute_hierarchy(context, collection):
     stack = []
     gather(collection, stack, None)
 

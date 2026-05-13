@@ -138,7 +138,13 @@ class ApplyModifiersStep(Step):
                     if type(mod) is bpy.types.ArmatureModifier:
                         continue
 
-                    bpy.ops.object.modifier_apply(modifier=mod.name)
+                    if not mod.show_viewport:
+                        continue
+
+                    try:
+                        bpy.ops.object.modifier_apply(modifier=mod.name)
+                    except RuntimeError:
+                        object.modifiers.remove(mod)
             except ReferenceError:
                 pass
             except:

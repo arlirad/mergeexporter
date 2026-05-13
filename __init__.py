@@ -218,6 +218,8 @@ class MergeExporter_CollectionProps(bpy.types.PropertyGroup):
     override_name: bpy.props.BoolProperty(
         name="Override Name", default=False, description=props["collection.override_name"])
     name: bpy.props.StringProperty(name="Name", default="merged")
+    standalone: bpy.props.BoolProperty(
+        name="Standalone", default=False, description=props["collection.standalone"])
 
 
 class MergeExporter_TextureToggles(bpy.types.PropertyGroup):
@@ -283,6 +285,7 @@ class MergeExporter_SettingsSettings(bpy.types.PropertyGroup):
         items=[
             ('gltf', "glTF 2.0", ""),
             ('fbx', "FBX", ""),
+            ('stl', "STL", ""),
         ],
         default='gltf',
     )
@@ -345,8 +348,12 @@ class RENDER_PT_MergeExporterPanel(bpy.types.Panel):
                              "outline_correction")
 
                     row = sub_layout.row()
+                    row.prop(collection.merge_exporter_props, "standalone")
+
+                    row = sub_layout.row()
                     row.prop(collection.merge_exporter_props, "path")
-                    if exportables[my_settings.export_index].parent:
+
+                    if exportables[my_settings.export_index].parent and not collection.merge_exporter_props.standalone:
                         row.active = False
 
                     row = sub_layout.row()
@@ -399,7 +406,7 @@ class RENDER_PT_MergeExporterPanel(bpy.types.Panel):
         row.prop(my_settings, "save_textures", expand=True)
         row.prop(my_settings, "export_texture_format", expand=True)
 
-        layout.operator("file.merge_export", text="Export")
+        layout.operator("file.merge_export", text="Export All")
 
 
 classes = [
@@ -417,7 +424,7 @@ classes = [
 
 def menu_func_export(self, context):
     self.layout.operator(FILE_OT_MergeExport.bl_idname,
-                         text="Merge Export (.glb, .fbx)")
+                         text="Merge Export (.glb, .fbx, .stl)")
 
 
 def gather(collection, parent):
